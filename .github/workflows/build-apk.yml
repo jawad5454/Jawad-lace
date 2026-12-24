@@ -508,99 +508,6 @@ jobs:
           };
           EOF
 
-          cat << 'EOF' > src/components/mm/MMBackupLocalCard.jsx
-          import React, { useRef, useState } from "react";
-
-          export default function MMBackupLocalCard({ onClose }) {
-            const fileInputRef = useRef(null);
-            const [status, setStatus] = useState("");
-
-            const collectLocalData = () => {
-              const data = {};
-              for (let i = 0; i < localStorage.length; i += 1) {
-                const k = localStorage.key(i);
-                if (!k) continue;
-                data[k] = localStorage.getItem(k);
-              }
-              return { exportedAt: new Date().toISOString(), localStorage: data };
-            };
-
-            const handleExport = () => {
-              try {
-                const payload = JSON.stringify(collectLocalData(), null, 2);
-                const blob = new Blob([payload], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = `jawad-lace-backup-${new Date().toISOString().slice(0, 10)}.json`;
-                a.click();
-                URL.revokeObjectURL(url);
-                setStatus("Local backup download ho gaya");
-              } catch {
-                setStatus("Export mein masla aaya");
-              }
-            };
-
-            const handleImportFile = async (e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              try {
-                const text = await file.text();
-                const parsed = JSON.parse(text);
-                const entries = parsed?.localStorage && typeof parsed.localStorage === "object"
-                  ? parsed.localStorage
-                  : parsed;
-                Object.entries(entries || {}).forEach(([k, v]) => {
-                  if (typeof v === "string") localStorage.setItem(k, v);
-                });
-                setStatus("Backup restore ho gaya — app reload karein");
-              } catch {
-                setStatus("Invalid backup file");
-              }
-            };
-
-            return (
-              <div className="bg-card border border-border rounded-xl p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <strong className="text-xs font-extrabold">Backup / Local</strong>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-muted-foreground">JSON</span>
-                    {onClose && (
-                      <button type="button" onClick={onClose} className="text-[11px] font-bold text-slate-700">
-                        Band
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={handleExport}
-                    className="flex-1 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold"
-                  >
-                    Export Local
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex-1 py-2 rounded-lg border border-border bg-background text-xs font-bold"
-                  >
-                    Restore File
-                  </button>
-                </div>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="application/json,.json"
-                  onChange={handleImportFile}
-                  className="hidden"
-                />
-                {status && <div className="text-[11px] font-semibold text-emerald-700">{status}</div>}
-              </div>
-            );
-          }
-          EOF
-
           cat << 'EOF' > src/components/mm/MMShopSetupView.jsx
           import React, { useState, useEffect } from "react";
 
@@ -870,49 +777,190 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > src/components/mm/MMMoneyManagerModal.jsx
+          import React from "react";
+          import MMEveningSettlementCard from "./MMEveningSettlementCard";
+          import MMShopSetupView from "./MMShopSetupView";
+
+          export default function MMMoneyManagerModal({ onClose, showSetup, onToggleSetup }) {
+            return (
+              <div className="fixed inset-0 z-50 bg-background overflow-y-auto p-3 space-y-3 pb-24">
+                <div className="flex items-center justify-between bg-card border border-border rounded-xl p-3 sticky top-0 z-10">
+                  <div>
+                    <strong className="text-sm block">Money Manager</strong>
+                    <span className="text-[11px] text-muted-foreground">Hisab se alag settlement aur dukan setup</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={onToggleSetup}
+                      className="px-2.5 py-1 rounded-lg border border-border bg-background text-xs font-bold"
+                    >
+                      {showSetup ? "Settlement" : "Shop Setup"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold"
+                    >
+                      Band
+                    </button>
+                  </div>
+                </div>
+                {showSetup ? (
+                  <MMShopSetupView onClose={onToggleSetup} />
+                ) : (
+                  <MMEveningSettlementCard />
+                )}
+              </div>
+            );
+          }
+          EOF
+
+          cat << 'EOF' > src/components/mm/MMFloatingBackupMenu.jsx
+          import React, { useRef, useState } from "react";
+          import MMMoneyManagerModal from "./MMMoneyManagerModal";
+
+          export default function MMFloatingBackupMenu() {
+            const [open, setOpen] = useState(false);
+            const [mmOpen, setMmOpen] = useState(false);
+            const [setupOpen, setSetupOpen] = useState(false);
+            const [status, setStatus] = useState("");
+            const fileInputRef = useRef(null);
+
+            const exportLocal = () => {
+              try {
+                const data = {};
+                for (let i = 0; i < localStorage.length; i += 1) {
+                  const k = localStorage.key(i);
+                  if (k) data[k] = localStorage.getItem(k);
+                }
+                const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), localStorage: data }, null, 2)], {
+                  type: "application/json",
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `jawad-lace-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                setStatus("Backup download ho gaya");
+              } catch {
+                setStatus("Backup export fail");
+              }
+            };
+
+            const restoreFile = async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              try {
+                const parsed = JSON.parse(await file.text());
+                const entries = parsed?.localStorage && typeof parsed.localStorage === "object" ? parsed.localStorage : parsed;
+                Object.entries(entries || {}).forEach(([k, v]) => {
+                  if (typeof v === "string") localStorage.setItem(k, v);
+                });
+                setStatus("Restore ho gaya — reload karein");
+              } catch {
+                setStatus("Invalid backup file");
+              }
+            };
+
+            return (
+              <>
+                <div className="fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2">
+                  {open && (
+                    <div className="w-56 bg-white border border-slate-200 rounded-2xl shadow-xl p-2 space-y-1.5">
+                      <button
+                        type="button"
+                        onClick={() => { setOpen(false); setSetupOpen(false); setMmOpen(true); }}
+                        className="w-full text-left px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold"
+                      >
+                        1. Money Manager
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setOpen(false); setSetupOpen(true); setMmOpen(true); }}
+                        className="w-full text-left px-3 py-2 rounded-xl bg-slate-100 text-slate-900 text-xs font-bold"
+                      >
+                        2. Naye Dukan Setup
+                      </button>
+                      <button
+                        type="button"
+                        onClick={exportLocal}
+                        className="w-full text-left px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"
+                      >
+                        3. Export Backup (JSON)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-full text-left px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"
+                      >
+                        4. Restore Backup
+                      </button>
+                      {status && <div className="px-2 py-1 text-[11px] font-semibold text-emerald-700">{status}</div>}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setOpen((v) => !v)}
+                    className="px-4 py-3 rounded-full bg-slate-950 text-white text-xs font-extrabold shadow-lg"
+                  >
+                    {open ? "Band" : "Backup/Restore"}
+                  </button>
+                </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={restoreFile}
+                  className="hidden"
+                />
+
+                {mmOpen && (
+                  <MMMoneyManagerModal
+                    showSetup={setupOpen}
+                    onToggleSetup={() => setSetupOpen((v) => !v)}
+                    onClose={() => setMmOpen(false)}
+                  />
+                )}
+              </>
+            );
+          }
+          EOF
+
           node -e '
           const fs = require("fs");
           const path = require("path");
 
-          const morePath = "src/components/mm/MMMoreView.jsx";
-          if (fs.existsSync(morePath)) {
-            let s = fs.readFileSync(morePath, "utf8");
-            if (!s.includes("MMShopSetupView")) {
-              s = "import MMShopSetupView from \"./MMShopSetupView\";\n" + s;
-            }
-            if (!s.includes("MMBackupLocalCard")) {
-              s = "import MMBackupLocalCard from \"./MMBackupLocalCard\";\n" + s;
-            }
-            if (!s.includes("<MMBackupLocalCard")) {
-              const idx = s.lastIndexOf("</div>");
-              if (idx !== -1) {
-                s = s.slice(0, idx) + "\n      <MMBackupLocalCard />\n" + s.slice(idx);
+          function mountOnDashboard(dir) {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) mountOnDashboard(full);
+              else if (/Dashboard\.(jsx|tsx)$/i.test(entry.name)) {
+                let s = fs.readFileSync(full, "utf8");
+                if (!s.includes("MMFloatingBackupMenu")) {
+                  s = "import MMFloatingBackupMenu from \"@/components/mm/MMFloatingBackupMenu\";\n" + s;
+                  const idx = s.lastIndexOf("</div>");
+                  if (idx !== -1) {
+                    s = s.slice(0, idx) + "\n      <MMFloatingBackupMenu />\n" + s.slice(idx);
+                  }
+                  fs.writeFileSync(full, s);
+                }
               }
             }
-            fs.writeFileSync(morePath, s);
           }
-
-          // Also inject a Backup / Local drawer button on Hisab/More pages if they exist
-          const candidates = ["src/pages/Hisab.jsx", "src/pages/More.jsx", "src/pages/Settings.jsx"];
-          for (const file of candidates) {
-            if (!fs.existsSync(file)) continue;
-            let s = fs.readFileSync(file, "utf8");
-            if (!s.includes("MMBackupLocalCard")) {
-              s = "import MMBackupLocalCard from \"@/components/mm/MMBackupLocalCard\";\n" + s;
-              const idx = s.lastIndexOf("</div>");
-              if (idx !== -1) {
-                s = s.slice(0, idx) + "\n      <div className=\"p-3\"><MMBackupLocalCard /></div>\n" + s.slice(idx);
-              }
-              fs.writeFileSync(file, s);
-            }
-          }
+          mountOnDashboard("src");
           '
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Force inject Backup / Local card in More and Hisab"
+            git commit -m "Restore Dashboard bottom-right Backup/Restore menu with Money Manager first"
             git push origin HEAD:main
           fi
 
