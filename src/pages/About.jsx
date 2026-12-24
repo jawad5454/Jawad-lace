@@ -15,7 +15,8 @@ export default function About() {
           <nav className="flex items-center gap-4 text-sm">
             <Link to="/about" className="font-medium text-primary">About</Link>
             <Link to="/contact" className="font-medium text-muted-foreground hover:text-foreground">Contact</Link>
-          </nav>
+          <button type="button" onClick={() => { window.location.hash = "#/hisab"; window.location.pathname = "/hisab"; }} className="flex flex-col items-center justify-center px-2 py-1 text-[11px] font-bold text-slate-900">Money Manager</button>
+</nav>
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-4 py-10">

@@ -202,7 +202,8 @@ export default function Layout() {
 
       <div className="max-w-7xl mx-auto flex">
         <aside className={`hidden lg:flex flex-col w-52 ${isDashboard ? 'min-h-[calc(100vh-3.5rem)]' : 'min-h-screen'} border-l border-border bg-card py-4 px-2 shrink-0`}>
-          <nav className="flex flex-col gap-1 flex-1">{renderNav(navItems)}</nav>
+          <nav className="flex flex-col gap-1 flex-1">{renderNav(navItems)}<button type="button" onClick={() => { window.location.hash = "#/hisab"; window.location.pathname = "/hisab"; }} className="flex flex-col items-center justify-center px-2 py-1 text-[11px] font-bold text-slate-900">Money Manager</button>
+</nav>
           <nav className="flex flex-col gap-1 pt-3 border-t border-border">{renderNav(utilityItems)}</nav>
           <button onClick={handleLogout} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-colors mt-4">
             <LogOut size={18} />{t("nav.logout")}
