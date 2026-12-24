@@ -790,19 +790,26 @@ jobs:
       - name: Sync Capacitor and build APK
         run: |
           set -e
+          if ! grep -q '"@capacitor/core"' package.json; then
+            npm install @capacitor/core @capacitor/android
+            npm install -D @capacitor/cli
+          fi
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.js ]; then
+            cat << 'CAPEOF' > capacitor.config.json
+          {
+            "appId": "com.jawadlace.app",
+            "appName": "Jawad Lace Center",
+            "webDir": "dist"
+          }
+          CAPEOF
+          fi
           if [ ! -d android ]; then
-            if [ -f package.json ] && grep -q "@capacitor/core" package.json; then
-              npx cap add android
-            fi
+            npx cap add android
           fi
-          if [ -d android ]; then
-            npx cap sync android
-            cd android
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          else
-            echo "android folder nahi mila aur @capacitor/core bhi package.json mein nahi hai"
-          fi
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK
         if: hashFiles('android/app/build/outputs/apk/debug/app-debug.apk') != ''
