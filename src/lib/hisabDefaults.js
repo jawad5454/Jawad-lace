@@ -11,6 +11,37 @@ const isTransferTx = (tx) => {
   return ["transfer", "transfer-out", "transfer_out", "transfer-in", "transfer_in"].includes(t);
 };
 
+export const EXPENSE_CATEGORIES = [
+  "Dokandari",
+  "Karachi / Mal",
+  "Kiraya",
+  "Bijli / Solar",
+  "Chai / Nashta",
+  "Transport",
+  "Packing / Bags",
+  "Repair / Maintenance",
+  "Salary / Mazdoori",
+  "Partner Draw",
+  "Other",
+];
+
+export const INCOME_CATEGORIES = [
+  "Sale",
+  "Profit",
+  "Wholesale",
+  "Retail",
+  "Mix",
+  "Other",
+];
+
+export const PAYMENT_METHODS = ["Cash", "Easypaisa", "JazzCash", "Bank"];
+
+export const DEFAULT_ACCOUNTS = [
+  { id: "ALBURAQ", name: "ALBURAQ", starting_balance: 0 },
+  { id: "DOKANDARI", name: "Dokandari", starting_balance: 0 },
+  { id: "JAWAD_AHMAD", name: "JAWAD AHMAD", starting_balance: 0 },
+];
+
 export const SALE_DEDUCTION_RATES = {
   wholesale: 0.2,
   retail: 0.25,
