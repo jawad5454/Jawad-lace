@@ -54,7 +54,6 @@ export default function BottomNav() {
           );
         })}
       </div>
-    <button type="button" onClick={() => { window.location.hash = "#/hisab"; window.location.pathname = "/hisab"; }} className="flex flex-col items-center justify-center px-2 py-1 text-[11px] font-bold text-slate-900">Money Manager</button>
-</nav>
+    </nav>
   );
 }
