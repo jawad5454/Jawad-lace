@@ -56,7 +56,6 @@ jobs:
 
           node -e '
           const fs = require("fs");
-          const path = require("path");
 
           const voicePath = "src/components/stock/VoiceEntryBar.jsx";
           if (fs.existsSync(voicePath)) {
@@ -65,29 +64,23 @@ jobs:
             fs.writeFileSync(voicePath, v);
           }
 
-          function walk(dir) {
-            if (!fs.existsSync(dir)) return;
-            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-              const full = path.join(dir, entry.name);
-              if (entry.isDirectory()) walk(full);
-              else if (/\.(jsx|tsx|js|ts)$/.test(entry.name)) {
-                let s = fs.readFileSync(full, "utf8");
-                let changed = false;
-                if (s.includes("AuthContext") || s.includes("isAuthenticated") || s.includes("navigateToLogin")) {
-                  const next = s
-                    .replace(/if\s*\(\s*!?\s*isAuthenticated[\s\S]*?return[^;]*;/g, "")
-                    .replace(/navigateToLogin\s*\([^)]*\)/g, "null");
-                  if (next !== s) { s = next; changed = true; }
-                }
-                if (entry.name === "App.jsx" && s.includes("Login") && s.includes("Routes")) {
-                  const next = s.replace(/<Route[^>]*path=["\x27]\/?(login|auth|signin)[^>]*\/>/gi, "");
-                  if (next !== s) { s = next; changed = true; }
-                }
-                if (changed) fs.writeFileSync(full, s);
-              }
-            }
+          // Safe ProtectedRoute bypass (no broken JSX braces)
+          const protectedPath = "src/components/ProtectedRoute.jsx";
+          if (fs.existsSync(protectedPath)) {
+            fs.writeFileSync(
+              protectedPath,
+              `import React from "react";\nimport { Outlet } from "react-router-dom";\n\nexport default function ProtectedRoute({ children }) {\n  return children ?? <Outlet />;\n}\n`
+            );
           }
-          walk("src");
+
+          // Fix broken App.jsx if previous regex left stray "} />"
+          const appPath = "src/App.jsx";
+          if (fs.existsSync(appPath)) {
+            let a = fs.readFileSync(appPath, "utf8");
+            a = a.replace(/\n\s*\}\s*\/>\s*\n/g, "\n");
+            a = a.replace(/navigateToLogin\s*\([^)]*\)/g, "null");
+            fs.writeFileSync(appPath, a);
+          }
           '
 
           cat << 'EOF' > src/lib/hisabDefaults.js
@@ -787,7 +780,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Apply Money Manager updates and bypass login wall"
+            git commit -m "Fix ProtectedRoute/App.jsx syntax and bypass login wall"
             git push origin HEAD:main
           fi
 
