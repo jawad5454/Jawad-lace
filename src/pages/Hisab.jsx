@@ -1,3 +1,4 @@
+import MMBackupLocalCard from "@/components/mm/MMBackupLocalCard";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
@@ -198,6 +199,8 @@ export default function Hisab() {
       <ReconcileSaleDialog open={showReconcile} onOpenChange={setShowReconcile} accounts={accounts} onSaved={refresh} />
       <AccountManageDialog open={showManage} onOpenChange={setShowManage} accounts={accounts} onChanged={refresh} />
       <HawalaDialog open={showHawala} onOpenChange={setShowHawala} accounts={accounts} onSaved={refresh} />
-    </div>
+    
+      <div className="p-3"><MMBackupLocalCard /></div>
+</div>
   );
 }

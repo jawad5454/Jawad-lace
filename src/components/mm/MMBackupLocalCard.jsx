@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 
-export default function MMBackupLocalCard() {
+export default function MMBackupLocalCard({ onClose }) {
   const fileInputRef = useRef(null);
   const [status, setStatus] = useState("");
 
@@ -52,7 +52,14 @@ export default function MMBackupLocalCard() {
     <div className="bg-card border border-border rounded-xl p-3 space-y-2">
       <div className="flex items-center justify-between">
         <strong className="text-xs font-extrabold">Backup / Local</strong>
-        <span className="text-[11px] text-muted-foreground">JSON</span>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-muted-foreground">JSON</span>
+          {onClose && (
+            <button type="button" onClick={onClose} className="text-[11px] font-bold text-slate-700">
+              Band
+            </button>
+          )}
+        </div>
       </div>
       <div className="flex gap-2">
         <button
