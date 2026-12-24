@@ -511,7 +511,7 @@ jobs:
           cat << 'EOF' > src/components/mm/MMBackupLocalCard.jsx
           import React, { useRef, useState } from "react";
 
-          export default function MMBackupLocalCard() {
+          export default function MMBackupLocalCard({ onClose }) {
             const fileInputRef = useRef(null);
             const [status, setStatus] = useState("");
 
@@ -563,7 +563,14 @@ jobs:
               <div className="bg-card border border-border rounded-xl p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <strong className="text-xs font-extrabold">Backup / Local</strong>
-                  <span className="text-[11px] text-muted-foreground">JSON</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-muted-foreground">JSON</span>
+                    {onClose && (
+                      <button type="button" onClick={onClose} className="text-[11px] font-bold text-slate-700">
+                        Band
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -865,23 +872,39 @@ jobs:
 
           node -e '
           const fs = require("fs");
+          const path = require("path");
+
           const morePath = "src/components/mm/MMMoreView.jsx";
           if (fs.existsSync(morePath)) {
             let s = fs.readFileSync(morePath, "utf8");
             if (!s.includes("MMShopSetupView")) {
-              s = s.replace(/(import\s+MMConfigPage[^\n]*\n)/, "$1import MMShopSetupView from \"./MMShopSetupView\";\n");
-              s = s.replace(/(const\s+\[configOpen,\s*setConfigOpen\]\s*=\s*useState\(false\);)/, "$1\n  const [setupOpen, setSetupOpen] = useState(false);");
-              s = s.replace(/(<MMConfigPage[^>]*\/>)/, "$1\n      {setupOpen && <MMShopSetupView onClose={() => setSetupOpen(false)} />}");
-              s = s.replace(/(<button[^>]*setConfigOpen\(true\)[^>]*>)/, "<button type=\"button\" onClick={() => setSetupOpen(true)} className=\"w-full text-left bg-card border border-border rounded-xl p-3 text-sm font-bold mb-2\">Naye Dukan Setup Checklist</button>\n        $1");
+              s = "import MMShopSetupView from \"./MMShopSetupView\";\n" + s;
             }
             if (!s.includes("MMBackupLocalCard")) {
-              s = s.replace(/(import\s+MMShopSetupView[^\n]*\n)/, "$1import MMBackupLocalCard from \"./MMBackupLocalCard\";\n");
-              s = s.replace(/(<MMShopSetupView[^>]*\/>)/, "$1\n      <MMBackupLocalCard />");
-              if (!s.includes("MMBackupLocalCard />")) {
-                s = s.replace(/(\n\s*<\/div>\s*;\s*}\s*$)/, "\n      <MMBackupLocalCard />$1");
+              s = "import MMBackupLocalCard from \"./MMBackupLocalCard\";\n" + s;
+            }
+            if (!s.includes("<MMBackupLocalCard")) {
+              const idx = s.lastIndexOf("</div>");
+              if (idx !== -1) {
+                s = s.slice(0, idx) + "\n      <MMBackupLocalCard />\n" + s.slice(idx);
               }
             }
             fs.writeFileSync(morePath, s);
+          }
+
+          // Also inject a Backup / Local drawer button on Hisab/More pages if they exist
+          const candidates = ["src/pages/Hisab.jsx", "src/pages/More.jsx", "src/pages/Settings.jsx"];
+          for (const file of candidates) {
+            if (!fs.existsSync(file)) continue;
+            let s = fs.readFileSync(file, "utf8");
+            if (!s.includes("MMBackupLocalCard")) {
+              s = "import MMBackupLocalCard from \"@/components/mm/MMBackupLocalCard\";\n" + s;
+              const idx = s.lastIndexOf("</div>");
+              if (idx !== -1) {
+                s = s.slice(0, idx) + "\n      <div className=\"p-3\"><MMBackupLocalCard /></div>\n" + s.slice(idx);
+              }
+              fs.writeFileSync(file, s);
+            }
           }
           '
 
@@ -889,7 +912,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Restore Backup/Local card and clean nav"
+            git commit -m "Force inject Backup / Local card in More and Hisab"
             git push origin HEAD:main
           fi
 
