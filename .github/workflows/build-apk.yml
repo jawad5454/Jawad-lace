@@ -761,7 +761,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Add computeAccountBalance and SAVINGS_POTENTIAL_OPTIONS to hisabDefaults"
+            git commit -m "Apply Money Manager updates"
             git push origin HEAD:main
           fi
 
@@ -782,20 +782,26 @@ jobs:
           npm run build
 
       - name: Setup Java and Android SDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
 
       - name: Sync Capacitor and build APK
         run: |
+          set -e
+          if [ ! -d android ]; then
+            if [ -f package.json ] && grep -q "@capacitor/core" package.json; then
+              npx cap add android
+            fi
+          fi
           if [ -d android ]; then
             npx cap sync android
             cd android
             chmod +x gradlew
             ./gradlew assembleDebug
           else
-            echo "android folder nahi mila; web build mukammal hua"
+            echo "android folder nahi mila aur @capacitor/core bhi package.json mein nahi hai"
           fi
 
       - name: Upload APK
