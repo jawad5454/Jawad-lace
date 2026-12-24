@@ -36,6 +36,12 @@ export const INCOME_CATEGORIES = [
 
 export const PAYMENT_METHODS = ["Cash", "Easypaisa", "JazzCash", "Bank"];
 
+export const SAVINGS_POTENTIAL_OPTIONS = [
+  { id: "low", label: "Low (5%)", rate: 0.05 },
+  { id: "medium", label: "Medium (15%)", rate: 0.15 },
+  { id: "high", label: "High (25%)", rate: 0.25 },
+];
+
 export const DEFAULT_ACCOUNTS = [
   { id: "ALBURAQ", name: "ALBURAQ", starting_balance: 0 },
   { id: "DOKANDARI", name: "Dokandari", starting_balance: 0 },
@@ -145,6 +151,32 @@ export const getAccountPeriodBalance = (account, transactions = [], periodStart,
   }
 
   return { openingBalance, periodNet, closingBalance: openingBalance + periodNet };
+};
+
+export const computeAccountBalance = (account, transactions = []) => {
+  if (!account) return 0;
+  const opening = Number(account.starting_balance) || 0;
+  let balance = opening;
+  const accId = account.id;
+  const accName = account.name;
+
+  for (const tx of transactions) {
+    const amount = Number(tx.amount) || 0;
+    const type = String(tx.type || "").toLowerCase();
+    const fromId = getTxFromId(tx);
+    const toId = getTxToId(tx);
+
+    const matchesFrom = fromId === accId || (accName && fromId === accName);
+    const matchesTo = toId === accId || (accName && toId === accName);
+
+    if (type === "income" && matchesTo) balance += amount;
+    else if (type === "expense" && matchesFrom) balance -= amount;
+    else if (isTransferTx(tx)) {
+      if (matchesFrom) balance -= amount;
+      if (matchesTo) balance += amount;
+    }
+  }
+  return balance;
 };
 
 export const buildAutoCarryOverSummary = (accounts = [], transactions = [], mode = "month", anchorDate = new Date()) => {
