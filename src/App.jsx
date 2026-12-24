@@ -102,7 +102,7 @@ const AuthenticatedApp = () => {
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     } else if (authError.type === 'auth_required') {
-      navigateToLogin();
+      null;
       return null;
     }
   }
@@ -115,7 +115,7 @@ const AuthenticatedApp = () => {
       <motion.div key={section} className="min-h-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
         <Suspense fallback={<PageLoader />}>
           <Routes location={location}>
-        <Route path="/login" element={<Login />} />
+        } />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />

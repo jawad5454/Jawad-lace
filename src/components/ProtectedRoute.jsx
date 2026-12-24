@@ -29,8 +29,7 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
     return unauthenticatedElement;
   }
 
-  if (!isAuthenticated) {
-    return unauthenticatedElement;
+  
   }
 
   // Regular "user" role (customers) only get the online store — block from the admin app.
