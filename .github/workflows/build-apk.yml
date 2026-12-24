@@ -656,9 +656,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
-      - name: Install dependencies and build web
+      - name: Install and build web
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
           npm run build
