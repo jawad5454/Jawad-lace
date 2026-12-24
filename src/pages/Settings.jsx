@@ -1,4 +1,3 @@
-import MMBackupLocalCard from "@/components/mm/MMBackupLocalCard";
 import { useState, useEffect, useRef } from "react";
 import { db } from "@/lib/offlineDb";
 import { base44 } from "@/api/base44Client";
@@ -327,8 +326,6 @@ export default function Settings() {
       <StrongConfirmDialog open={!!deleteBranch} onOpenChange={(o) => !o && setDeleteBranch(null)} title={t("settings.deleteBranch")} warning={t("settings.deleteBranchItems")} targetName={deleteBranch?.name || ""} confirmLabel={t("common.delete")} onConfirm={handleDeleteBranch} />
       <StrongConfirmDialog open={!!deleteCat} onOpenChange={(o) => !o && setDeleteCat(null)} title={t("settings.deleteCategory")} warning={t("settings.deleteCategoryItems")} targetName={deleteCat?.name || ""} confirmLabel={t("common.delete")} onConfirm={handleDeleteCategory} />
       <StrongConfirmDialog open={showDeleteAccountConfirm} onOpenChange={setShowDeleteAccountConfirm} title="Delete Account" warning="This permanently deletes your account via the Base44 API and clears local data, then signs you out. This cannot be undone." targetName="DELETE" confirmLabel="Delete Account" onConfirm={handleDeleteAccount} />
-    
-      <div className="p-3"><MMBackupLocalCard /></div>
-</div>
+    </div>
   );
 }
