@@ -54,6 +54,16 @@ jobs:
 
           mkdir -p src/lib src/components/mm
 
+          node -e '
+          const fs = require("fs");
+          const voicePath = "src/components/stock/VoiceEntryBar.jsx";
+          if (fs.existsSync(voicePath)) {
+            let v = fs.readFileSync(voicePath, "utf8");
+            v = v.replace(/(\x27انتالیس\x27\s*:\s*29,\s*)/, "");
+            fs.writeFileSync(voicePath, v);
+          }
+          '
+
           cat << 'EOF' > src/lib/hisabDefaults.js
           const normalizeDate = (d) => {
             if (!d) return "";
@@ -72,6 +82,37 @@ jobs:
             wholesale: 0.2,
             retail: 0.25,
             mix: 0.15,
+          };
+
+          export const todayISO = () => new Date().toISOString().slice(0, 10);
+
+          export const formatRs = (val) => {
+            const n = Number(val) || 0;
+            return `Rs. ${n.toLocaleString("en-PK")}`;
+          };
+
+          const PROFIT_PCT_KEY = "jlc_default_profit_pct_v1";
+
+          export const getDefaultProfitPercent = (mode = "wholesale") => {
+            try {
+              const raw = localStorage.getItem(PROFIT_PCT_KEY);
+              if (raw) {
+                const map = JSON.parse(raw);
+                if (map && map[mode] !== undefined) return Number(map[mode]) || 0;
+              }
+            } catch {}
+            if (mode === "retail") return 25;
+            if (mode === "mix") return 15;
+            return 20;
+          };
+
+          export const setDefaultProfitPercent = (pct, mode = "wholesale") => {
+            try {
+              const raw = localStorage.getItem(PROFIT_PCT_KEY);
+              const map = raw ? JSON.parse(raw) : {};
+              map[mode] = Number(pct) || 0;
+              localStorage.setItem(PROFIT_PCT_KEY, JSON.stringify(map));
+            } catch {}
           };
 
           export const getPeriodRange = (mode = "month", anchorDate = new Date()) => {
@@ -657,7 +698,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Unpack nested zip and apply Money Manager features"
+            git commit -m "Fix VoiceEntryBar duplicate key and add hisabDefaults exports"
             git push origin HEAD:main
           fi
 
