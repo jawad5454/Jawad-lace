@@ -16,7 +16,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Unpack jawadlacecenter.zip & apply Money Manager features
+      - name: Unpack nested zip & apply Money Manager features
         run: |
           set -e
 
@@ -24,13 +24,19 @@ jobs:
             mv src src.file.bak
           fi
 
-          if [ -f jawadlacecenter.zip ]; then
-            unzip -o jawadlacecenter.zip -d .
-          else
-            ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" | head -n 1 || true)
-            if [ -n "$ZIP_FILE" ]; then
-              unzip -o "$ZIP_FILE" -d .
+          if [ -f "Jawad-Lace-Center-main/jawadlacecenter.zip" ]; then
+            unzip -o "Jawad-Lace-Center-main/jawadlacecenter.zip" -d .
+          elif [ -f "jawadlacecenter.zip" ]; then
+            unzip -o "jawadlacecenter.zip" -d .
+          elif [ -f "Jawad-Lace-Center-main.zip" ]; then
+            unzip -o "Jawad-Lace-Center-main.zip" -d _outer_unpack
+            INNER_ZIP=$(find _outer_unpack -name "jawadlacecenter.zip" | head -n 1 || true)
+            if [ -n "$INNER_ZIP" ]; then
+              unzip -o "$INNER_ZIP" -d .
+            else
+              cp -rn _outer_unpack/*/. . 2>/dev/null || true
             fi
+            rm -rf _outer_unpack
           fi
 
           if [ -f src ]; then
@@ -651,7 +657,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Unpack zip and add Money Manager helpers, settlement, partners and setup checklist"
+            git commit -m "Unpack nested zip and apply Money Manager features"
             git push origin HEAD:main
           fi
 
