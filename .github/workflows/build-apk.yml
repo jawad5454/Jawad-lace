@@ -37,10 +37,13 @@ jobs:
             mv src src.zipfile.bak
           fi
 
-          NESTED_DIR=$(find . -mindepth 1 -maxdepth 1 -type d ! -name ".git" ! -name ".github" ! -name "src" ! -name "android" ! -name "node_modules" | head -n 1 || true)
-          if [ -n "$NESTED_DIR" ] && [ -f "$NESTED_DIR/package.json" ] && [ ! -f "package.json" ]; then
-            mv "$NESTED_DIR"/* "$NESTED_DIR"/.[!.]* . 2>/dev/null || true
-            rmdir "$NESTED_DIR" 2>/dev/null || true
+          PKG_FILE=$(find . -maxdepth 4 -not -path '*/.*' -not -path './node_modules/*' -name "package.json" | head -n 1 || true)
+          if [ -n "$PKG_FILE" ]; then
+            APP_DIR=$(dirname "$PKG_FILE")
+            echo "Found project directory: $APP_DIR"
+            if [ "$APP_DIR" != "." ]; then
+              cp -rn "$APP_DIR"/. . 2>/dev/null || true
+            fi
           fi
 
           mkdir -p src/lib src/components/mm
@@ -659,6 +662,12 @@ jobs:
 
       - name: Install and build web
         run: |
+          set -e
+          if [ ! -f package.json ]; then
+            echo "ERROR: package.json repo root mein nahi mila. Files in root:"
+            ls -la
+            exit 1
+          fi
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
           npm run build
 
