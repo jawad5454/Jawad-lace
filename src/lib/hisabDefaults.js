@@ -17,6 +17,37 @@ export const SALE_DEDUCTION_RATES = {
   mix: 0.15,
 };
 
+export const todayISO = () => new Date().toISOString().slice(0, 10);
+
+export const formatRs = (val) => {
+  const n = Number(val) || 0;
+  return `Rs. ${n.toLocaleString("en-PK")}`;
+};
+
+const PROFIT_PCT_KEY = "jlc_default_profit_pct_v1";
+
+export const getDefaultProfitPercent = (mode = "wholesale") => {
+  try {
+    const raw = localStorage.getItem(PROFIT_PCT_KEY);
+    if (raw) {
+      const map = JSON.parse(raw);
+      if (map && map[mode] !== undefined) return Number(map[mode]) || 0;
+    }
+  } catch {}
+  if (mode === "retail") return 25;
+  if (mode === "mix") return 15;
+  return 20;
+};
+
+export const setDefaultProfitPercent = (pct, mode = "wholesale") => {
+  try {
+    const raw = localStorage.getItem(PROFIT_PCT_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[mode] = Number(pct) || 0;
+    localStorage.setItem(PROFIT_PCT_KEY, JSON.stringify(map));
+  } catch {}
+};
+
 export const getPeriodRange = (mode = "month", anchorDate = new Date()) => {
   const d = anchorDate instanceof Date ? anchorDate : new Date(anchorDate);
   const y = d.getFullYear();
